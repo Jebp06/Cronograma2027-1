@@ -91,7 +91,10 @@
   :root[data-theme="dark"] .area-row .label b{color:var(--azul-claro)}
   @media (prefers-color-scheme: dark){ :root:not([data-theme="light"]) .area-row .label b{color:var(--azul-claro)} }
   .vline{position:absolute;top:0;bottom:0;width:1px;background:var(--line);pointer-events:none}
-  .today{position:absolute;top:0;bottom:0;width:2px;background:var(--naranja);z-index:2;pointer-events:none}
+  .today{position:absolute;top:0;bottom:0;width:2px;background:var(--naranja);z-index:1;pointer-events:none}
+  .today::after{display:none}
+  .grid > .row:nth-child(2) .today::after{display:block}
+  .bar,.hito{z-index:2}
   .today::after{content:"Hoy";position:absolute;top:2px;left:4px;font-size:10px;color:var(--naranja);font-weight:bold}
 
   .bar{position:absolute;top:9px;height:22px;border-radius:5px;cursor:pointer;overflow:hidden;box-shadow:0 1px 2px rgba(0,0,0,.15);display:flex;align-items:center;transition:transform .12s, box-shadow .12s}
@@ -100,6 +103,7 @@
   .bar span{position:relative;color:#fff;font-size:11px;padding:0 8px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%;text-shadow:0 1px 1px rgba(0,0,0,.3)}
   .bar.light span{color:var(--azul-marino);text-shadow:none}
   .hito{position:absolute;top:11px;width:18px;height:18px;transform:rotate(45deg);cursor:pointer;border:2px solid #fff;box-shadow:0 1px 3px rgba(0,0,0,.3)}
+  .hito-lbl.aviso{color:#B35A0B;font-weight:bold}
   .hito-lbl{position:absolute;top:12px;font-size:11px;color:var(--muted);white-space:nowrap;pointer-events:none}
   .chk{margin-right:6px;accent-color:var(--azul)}
   .label .top{display:flex;align-items:center}
@@ -233,15 +237,24 @@
    Opción B — Web API: fetch("/_api/cr_tareas?$select=...").then(r=>r.json())
    ===================================================================== */
 const TAREAS = [
-  {id:"s1a", nombre:"Solicitud de espacios",        area:"Semana 1", responsable:"Bienestar Universitario y Coordinadores de Asesoría y Formación de cada facultad", inicio:"2026-11-23", fin:"2026-11-27", avance:0, descripcion:"Terminar de pasar las solicitudes de espacios por correo al área de Operaciones de la Universidad de La Sabana.", lugar:""},
-  {id:"s1b", nombre:"Registrar inductores y profesores para 2027-1",  area:"Semana 1", responsable:"Bienestar Universitario y Coordinadores de Asesoría y Formación de cada facultad", inicio:"2026-11-23", fin:"2026-11-27", avance:0, descripcion:"Registrar a los inductores y profesores que participarán en 2027-1.", lugar:""},
-  {id:"s2a", nombre:"Enviar actualizaciones para la guía del estudiante (si se requiere)",   area:"Semana 2", responsable:"Bienestar Universitario y Coordinadores de Asesoría y Formación de cada facultad", inicio:"2026-11-30", fin:"2026-12-04", avance:0, descripcion:"Enviar las actualizaciones de la guía del estudiante, solo si hay cambios.", lugar:""},
-  {id:"s2b", nombre:"Información para invitaciones 2027-1",          area:"Semana 2", responsable:"Bienestar Universitario y Coordinadores de Asesoría y Formación de cada facultad", inicio:"2026-11-30", fin:"2026-12-04", avance:0, descripcion:"Enviar la información para las invitaciones de 2027-1.", lugar:""},
-  {id:"s3a", nombre:"Enviar solicitud de cantidad de almuerzos necesarios para la feria",             area:"Semana 3", responsable:"Bienestar Universitario y Coordinadores de Asesoría y Formación de cada facultad", inicio:"2026-12-08", fin:"2026-12-11", avance:0, descripcion:"Enviar la solicitud con la cantidad de almuerzos necesarios para la feria.", lugar:""},
-  {id:"s3b", nombre:"Actualizar el Excel de cronogramas de actividades para 2027-1",           area:"Semana 3", responsable:"Bienestar Universitario y Coordinadores de Asesoría y Formación de cada facultad", inicio:"2026-12-08", fin:"2026-12-11", avance:0, descripcion:"Actualizar el archivo de Excel con los cronogramas de actividades de 2027-1.", lugar:""},
-  {id:"s4a", nombre:"Semana para realizar el cierre de actividades pendientes",      area:"Semana 4", responsable:"Bienestar Universitario y Coordinadores de Asesoría y Formación de cada facultad", inicio:"2026-12-14", fin:"2026-12-18", avance:0, descripcion:"Semana para terminar y cerrar las actividades que hayan quedado pendientes.", lugar:""},
-  {id:"s4b", nombre:"Cierre",                area:"Semana 4", responsable:"Bienestar Universitario y Coordinadores de Asesoría y Formación de cada facultad", inicio:"2026-12-19", fin:"2026-12-19", avance:0, hito:true, descripcion:"Cierre del proceso.", lugar:""}
+  // Semana 1
+  {id:"s1a", nombre:"Solicitud de espacios", area:"Semana 1", responsable:"Bienestar Universitario y Coordinadores de Asesoría y Formación de cada facultad", inicio:"2026-11-23", fin:"2026-11-27", avance:0, descripcion:"Terminar de pasar las solicitudes de espacios por correo al área de Operaciones de la Universidad de La Sabana.", lugar:""},
+  {id:"s1b", nombre:"Registrar inductores y profesores para 2027-1", area:"Semana 1", responsable:"Bienestar Universitario y Coordinadores de Asesoría y Formación de cada facultad", inicio:"2026-11-23", fin:"2026-11-27", avance:0, descripcion:"Registrar a los inductores y profesores que participarán en 2027-1.", lugar:""},
+  // Semana 2
+  {id:"s2a", nombre:"Solicitud de espacios", area:"Semana 2", responsable:"Bienestar Universitario y Coordinadores de Asesoría y Formación de cada facultad", inicio:"2026-11-30", fin:"2026-12-04", avance:0, descripcion:"Continuar pasando las solicitudes de espacios por correo al área de Operaciones de la Universidad de La Sabana. Desde el 2 de diciembre Operaciones abre a full y será más difícil conseguir espacios.", lugar:""},
+  {id:"s2n", nombre:"Operaciones abre a full: se dificulta la solicitud de espacios", area:"Semana 2", responsable:"Bienestar Universitario y Coordinadores de Asesoría y Formación de cada facultad", inicio:"2026-12-02", fin:"2026-12-02", avance:0, hito:true, alerta:true, descripcion:"El 2 de diciembre el área de Operaciones abre a full, lo cual va a dificultar la solicitud de espacios para los demás.", lugar:""},
+  {id:"s2b", nombre:"Información para invitaciones 2027-1", area:"Semana 2", responsable:"Bienestar Universitario y Coordinadores de Asesoría y Formación de cada facultad", inicio:"2026-11-30", fin:"2026-12-04", avance:0, descripcion:"Enviar la información para las invitaciones de 2027-1.", lugar:""},
+  {id:"s2c", nombre:"Actualizar el Excel de cronogramas de actividades para 2027-1", area:"Semana 2", responsable:"Bienestar Universitario y Coordinadores de Asesoría y Formación de cada facultad", inicio:"2026-11-30", fin:"2026-12-04", avance:0, descripcion:"Actualizar el archivo de Excel con los cronogramas de actividades de 2027-1.", lugar:""},
+  // Semana 3
+  {id:"s3a", nombre:"Información para invitaciones 2027-1", area:"Semana 3", responsable:"Bienestar Universitario y Coordinadores de Asesoría y Formación de cada facultad", inicio:"2026-12-08", fin:"2026-12-11", avance:0, descripcion:"Continuar enviando la información para las invitaciones de 2027-1.", lugar:""},
+  {id:"s3b", nombre:"Enviar solicitud de cantidad de almuerzos necesarios para la feria", area:"Semana 3", responsable:"Bienestar Universitario y Coordinadores de Asesoría y Formación de cada facultad", inicio:"2026-12-08", fin:"2026-12-11", avance:0, descripcion:"Enviar la solicitud con la cantidad de almuerzos necesarios para la feria.", lugar:""},
+  // Semana 4
+  {id:"s4a", nombre:"Semana para realizar el cierre de actividades pendientes", area:"Semana 4", responsable:"Bienestar Universitario y Coordinadores de Asesoría y Formación de cada facultad", inicio:"2026-12-14", fin:"2026-12-18", avance:0, descripcion:"Semana para terminar y cerrar las actividades que hayan quedado pendientes.", lugar:""},
+  {id:"s4b", nombre:"Cierre", area:"Semana 4", responsable:"Bienestar Universitario y Coordinadores de Asesoría y Formación de cada facultad", inicio:"2026-12-19", fin:"2026-12-19", avance:0, hito:true, descripcion:"Cierre del proceso.", lugar:""}
 ];
+/* Avisos (alerta:true) se dibujan como rombo naranja */
+const COLOR_AVISO = "#E27614";
+const colorTarea = t => t.alerta ? COLOR_AVISO : colorDe(t.area);
 
 /* Color por área — sólo colores de la plantilla institucional */
 const COLORES_AREA = {
@@ -344,7 +357,7 @@ function render(){
       const chk = `<input type="checkbox" class="chk" data-sel="${t.id}" ${state.sel.has(t.id)?"checked":""} aria-label="Seleccionar ${esc(t.nombre)}">`;
       h += `<div class="row"><div class="label"><div class="top">${chk}<b>${esc(t.nombre)}</b></div><em>${esc(t.responsable)} · ${fmt(i)}${t.hito?"":" – "+fmt(f)}</em></div><div class="track" style="width:${W}px">${lines}`;
       if (t.hito){
-        h += `<div class="hito" tabindex="0" data-id="${t.id}" title="${esc(t.nombre)}" style="left:${left + dw/2 - 9}px;background:${c}"></div><div class="hito-lbl" style="left:${left + dw/2 + 14}px">${esc(t.nombre)}</div>`;
+        h += `<div class="hito" tabindex="0" data-id="${t.id}" title="${esc(t.nombre)}" style="left:${left + dw/2 - 9}px;background:${t.alerta ? COLOR_AVISO : c}"></div><div class="hito-lbl${t.alerta ? " aviso" : ""}" style="left:${left + dw/2 + 14}px">${t.alerta ? "⚠ " : ""}${esc(t.nombre)}</div>`;
       } else {
         h += `<div class="bar${light}" tabindex="0" data-id="${t.id}" title="${esc(t.nombre)} (${t.avance||0}%)" style="left:${left}px;width:${width}px;background:${c}"><div class="fill" style="width:${t.avance||0}%"></div><span>${width > 70 ? esc(t.nombre) : ""}</span></div>`;
       }
@@ -360,6 +373,7 @@ function legend(){
   $("legend").innerHTML = Object.keys(COLORES_AREA).filter(a => TAREAS.some(t=>t.area===a))
     .map(a => `<span><i style="background:${COLORES_AREA[a]}"></i>${esc(a)}</span>`).join("") +
     `<span><i style="background:var(--azul-marino);transform:rotate(45deg);border-radius:0;width:10px;height:10px"></i>Hito</span>` +
+    (TAREAS.some(t => t.alerta) ? `<span><i style="background:${COLOR_AVISO};transform:rotate(45deg);border-radius:0;width:10px;height:10px"></i>Aviso</span>` : "") +
     `<span><i style="background:linear-gradient(90deg,rgba(0,0,0,.35) 50%,var(--azul-claro) 50%)"></i>Avance</span>`;
 }
 
@@ -429,9 +443,9 @@ let actual = null;
 function abrir(id){
   const t = TAREAS.find(x => x.id === id); if (!t) return;
   actual = t;
-  $("dHead").style.background = colorDe(t.area);
-  $("dHead").style.color = CLAROS.has(colorDe(t.area)) ? "var(--azul-marino)" : "#fff";
-  $("dArea").textContent = t.area + (t.hito ? " · Hito" : "");
+  $("dHead").style.background = colorTarea(t);
+  $("dHead").style.color = CLAROS.has(colorTarea(t)) ? "var(--azul-marino)" : "#fff";
+  $("dArea").textContent = t.area + (t.alerta ? " · Aviso" : t.hito ? " · Hito" : "");
   $("dTitle").textContent = t.nombre;
   $("dResp").textContent = t.responsable;
   $("dFechas").textContent = t.hito ? fmt(parse(t.inicio)) : `${fmt(parse(t.inicio))} – ${fmt(parse(t.fin))}`;
